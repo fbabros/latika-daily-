@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latika — Daily Touches</title>
+<style>
+:root{--or:#FF9900;--dk:#232F3E;--md:#37475A;--gr:#EAF3DE;--gt:#27500A;--gb:#97C459;--rr:#FCEBEB;--rt:#791F1F;--rb:#F09595;--ar:#FAEEDA;--at:#633806;--ab:#EF9F27;--bg:#F4F4F2;--bd:#E0DDD7;--tx:#1A1A1A;--mu:#6B6B6B;--wh:#FFFFFF;--al:#FAFAF8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+nav{background:var(--dk);height:52px;display:flex;align-items:center;padding:0 24px;border-bottom:3px solid var(--or);position:sticky;top:0;z-index:100}
+.n-logo{display:flex;align-items:center;gap:8px;margin-right:28px}
+.n-logo svg{width:24px;height:24px}
+.n-brand{font-size:14px;font-weight:700;color:#fff}.n-brand b{color:var(--or)}
+.n-tabs{display:flex;gap:1px;height:100%}
+.n-tab{padding:0 16px;font-size:13px;font-weight:500;color:#9aa;border:none;background:transparent;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .15s;font-family:inherit;white-space:nowrap}
+.n-tab:hover{color:#fff;background:rgba(255,255,255,.07)}
+.n-tab.on{color:#fff;border-bottom-color:var(--or);background:rgba(255,255,255,.09)}
+.n-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#555}
+.sync-dot.ok{background:#97C459}.sync-dot.err{background:#F09595}.sync-dot.spin{background:var(--or);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-lbl{font-size:11px;color:#9aa}
+.pg{display:none;padding:20px 24px;max-width:1360px;margin:0 auto}
+.pg.on{display:block}
+.loading{text-align:center;padding:60px 20px;color:var(--mu);font-size:14px}
+.spin-ring{width:36px;height:36px;border:3px solid var(--bd);border-top-color:var(--or);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.dh h1{font-size:20px;font-weight:700}.dh p{font-size:12px;color:var(--mu)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--wh);border:1px solid var(--bd);border-radius:10px;padding:14px 12px;text-align:center}
+.kpi-n{font-size:26px;font-weight:700;line-height:1}.kpi-l{font-size:10px;color:var(--mu);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.kpi.g .kpi-n{color:var(--gt)}.kpi.r .kpi-n{color:var(--rt)}.kpi.a .kpi-n{color:var(--at)}.kpi.o .kpi-n{color:var(--or)}
+.acc-card{background:var(--wh);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.acc-head{background:var(--dk);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.acc-title{font-size:13px;font-weight:700;color:#fff}
+.acc-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.acc-prog{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.prog-bar{flex:1;height:5px;background:var(--bd);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+.acc-row{display:flex;align-items:flex-start;gap:8px;padding:9px 16px;border-bottom:1px solid var(--bd)}
+.acc-row:last-child{border-bottom:none}.acc-row:hover{background:var(--al)}
+.acc-check{font-size:11px;font-weight:600;color:var(--mu);width:130px;flex-shrink:0;padding-top:2px}
+.acc-remark{font-size:11px;color:var(--tx);flex:1;line-height:1.5}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.mtable-wrap{overflow-x:auto;margin-top:20px}
+.mtable{width:100%;border-collapse:collapse;font-size:11px;background:var(--wh);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.mtable th{background:var(--md);color:#fff;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;text-align:left;white-space:nowrap}
+.mtable td{padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:middle;white-space:nowrap}
+.mtable tr:last-child td{border-bottom:none}.mtable tr:hover td{background:var(--al)}
+.mdate{font-weight:700;color:var(--tx)}
+.entry-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.entry-header h1{font-size:18px;font-weight:700}.entry-header p{font-size:12px;color:var(--mu);margin-top:2px}
+.eactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.datenav{display:flex;align-items:center;gap:6px;background:var(--wh);border:1px solid var(--bd);border-radius:7px;padding:4px 10px}
+.datenav button{background:none;border:none;cursor:pointer;font-size:15px;color:var(--mu);padding:0 3px;line-height:1}
+.datenav button:hover{color:var(--tx)}.datenav button:disabled{opacity:.3;cursor:default}
+.datenav span{font-size:12px;font-weight:600;color:var(--tx);min-width:126px;text-align:center}
+.btn{padding:7px 14px;border-radius:7px;font-size:12px;font-family:inherit;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-or{background:var(--or);color:#fff}.btn-or:hover{background:#e68900}
+.btn-out{background:var(--wh);color:var(--tx);border:1px solid var(--bd)}.btn-out:hover{background:var(--al)}
+.pstrip{background:var(--wh);border:1px solid var(--bd);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.pstat{text-align:center;min-width:44px}
+.pstat-n{font-size:20px;font-weight:700;line-height:1}.pstat-l{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.pstat.g .pstat-n{color:var(--gt)}.pstat.r .pstat-n{color:var(--rt)}.pstat.a .pstat-n{color:var(--at)}
+.pbar-wrap{flex:1;height:7px;background:var(--bd);border-radius:4px;overflow:hidden;min-width:80px}
+.pbar-fill{height:100%;border-radius:4px;background:var(--or);transition:width .4s}
+.ppct{font-size:13px;font-weight:700;color:var(--or);min-width:36px;text-align:right}
+.ctable{background:var(--wh);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.chead{display:grid;grid-template-columns:28px 1fr 200px 1fr;background:var(--md);padding:9px 14px;gap:10px}
+.chead span{font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.crow{display:grid;grid-template-columns:28px 1fr 200px 1fr;gap:0;border-bottom:1px solid var(--bd);transition:background .1s}
+.crow:last-child{border-bottom:none}.crow:hover{background:#FFFDF8}
+.crow.notif{border-left:3px solid var(--or)}.crow.clear{border-left:3px solid var(--gb)}
+.c-num{padding:14px 6px 14px 14px;font-size:11px;font-weight:700;color:var(--mu);display:flex;align-items:flex-start;padding-top:16px}
+.c-name{padding:13px 10px;display:flex;flex-direction:column;gap:3px}
+.c-name strong{font-size:12px;font-weight:600;color:var(--tx)}.c-name small{font-size:10px;color:var(--mu);line-height:1.4}
+.c-status{padding:12px 6px;display:flex;flex-direction:column;gap:5px;padding-top:14px}
+.tgrp{display:flex;gap:4px;flex-wrap:wrap}
+.tog{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;font-family:inherit;transition:all .15s;white-space:nowrap}
+.tog-c{border-color:var(--gb);color:var(--gt);background:var(--wh)}.tog-c.on,.tog-c:hover{background:var(--gr);border-color:var(--gt)}
+.tog-n{border-color:var(--rb);color:var(--rt);background:var(--wh)}.tog-n.on,.tog-n:hover{background:var(--rr);border-color:var(--rt)}
+.c-note{padding:12px 14px 12px 8px;display:flex;flex-direction:column;gap:5px;padding-top:14px}
+.nbox{display:none;flex-direction:column;gap:4px}.nbox.on{display:flex}
+.nbox label{font-size:9px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.07em}
+.nbox textarea{width:100%;border:1px solid var(--bd);border-radius:6px;padding:6px 9px;font-size:11px;font-family:inherit;color:var(--tx);background:var(--bg);resize:vertical;min-height:56px;line-height:1.5}
+.nbox textarea:focus{outline:none;border-color:var(--or)}.nbox textarea::placeholder{color:#bbb}
+.clrmsg{font-size:11px;color:#bbb;padding-top:2px}.clrmsg.hide{display:none}
+.month-nav{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+.month-nav h2{font-size:15px;font-weight:700;flex:1}
+.mn-btn{background:var(--wh);border:1px solid var(--bd);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.mn-btn:hover{background:var(--al)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-hdr{text-align:center;font-size:10px;font-weight:700;color:var(--mu);padding:5px 0;text-transform:uppercase;letter-spacing:.05em}
+.cal-day{background:var(--wh);border:1px solid var(--bd);border-radius:6px;padding:5px;min-height:64px;cursor:pointer;transition:all .15s}
+.cal-day:hover{border-color:var(--or);background:#FFFCF5}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-day.today{border-color:var(--or);border-width:2px}
+.cal-day.selected{background:#FFF8EC;border-color:var(--or);border-width:2px}
+.cal-day.has-data{background:var(--al)}
+.cal-dn{font-size:11px;font-weight:700;color:var(--mu);margin-bottom:3px}
+.cal-day.today .cal-dn{color:var(--or)}
+.cal-pips{display:flex;flex-wrap:wrap;gap:2px}
+.pip{width:7px;height:7px;border-radius:50%}
+.pip.g{background:var(--gb)}.pip.r{background:var(--rb)}.pip.a{background:#ddd}
+.cal-pct{font-size:9px;font-weight:700;color:var(--mu);margin-top:2px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dk);color:#fff;padding:11px 18px;border-radius:7px;font-size:12px;font-weight:600;border-left:4px solid var(--or);opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;z-index:9999}
+.toast.on{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="n-logo">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7 7 3 12 3s9 4 9 9" stroke="#FF9900" stroke-width="2" stroke-linecap="round"/><path d="M4.5 16C7 20 17 20 19.5 16" stroke="#FF9900" stroke-width="2" stroke-linecap="round"/><path d="M17 18.5l2.5-2.5-1.5-3" stroke="#FF9900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="n-brand">Latika — <b>Daily Touches</b></span>
+  </div>
+  <div class="n-tabs">
+    <button class="n-tab on" onclick="goNav('dashboard',this)">Dashboard</button>
+    <button class="n-tab" onclick="goNav('latika',this)">Daily Sheet</button>
+  </div>
+  <div class="n-right">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span class="sync-lbl" id="sync-lbl">Connecting...</span>
+    <span style="font-size:11px;color:#9aa" id="nav-dt"></span>
+  </div>
+</nav>
+
+<div id="pg-dashboard" class="pg on"></div>
+<div id="pg-latika" class="pg"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const FIREBASE_URL = "https://seller-ops-daily-default-rtdb.firebaseio.com";
+const ACC = {id:'latika', lbl:'Latika'};
+
+const CHECKS=[
+  {id:'buyer_msg',   lbl:'New buyer messages',               hint:'Performance → Buyer Messages. Respond within 24 hrs.'},
+  {id:'creator',     lbl:'Creator Connection messages',      hint:'Review Creator Connection outreach or campaign messages.'},
+  {id:'active_inv',  lbl:'Active inventory',                 hint:'Inventory → Manage Inventory. Flag low-stock or suppressed listings.'},
+  {id:'stranded',    lbl:'Stranded inventory',               hint:'Inventory → Fix Stranded Inventory. Resolve root causes.'},
+  {id:'policy',      lbl:'Policy compliance issues',         hint:'Account Health → Policy Compliance. Address all warnings.'},
+  {id:'perf_notif',  lbl:'New performance notifications',    hint:'Performance Notifications tab. Note any new alerts.'},
+  {id:'seller_fb',   lbl:'New seller feedback',              hint:'Performance → Feedback Manager. Respond to negative feedback.'},
+  {id:'cases',       lbl:'Recently updated cases',           hint:'Help → Manage Cases. Follow up on cases updated in 48 hrs.'},
+  {id:'reviews',     lbl:'New customer reviews',             hint:'Brands → Customer Reviews. Flag 3-star reviews or below.'},
+  {id:'shipments',   lbl:'Status of recent shipments',       hint:'Inventory → Shipments → Shipping Queue. Check for overdue.'},
+];
+const CLR={buyer_msg:'No Notification',creator:'No Notification',active_inv:'There were NO new inventory issues.',stranded:'There were NO new inventory issues.',policy:'There were NO new policy compliance issues.',perf_notif:'There are NO new performance notifications.',seller_fb:'There were NO new NEGATIVE seller feedback.',cases:'There are NO updates to recent cases.',reviews:'There were NO new reviews with 3 stars or less.',shipments:'There were NO shipping issues.'};
+const NTF={buyer_msg:'There are new buyer messages that require a response.',creator:'There are new Creator Connection messages.',active_inv:'There are inventory issues that require immediate attention.',stranded:'There are stranded inventory items that require attention.',policy:'There are new policy compliance issues that need help.',perf_notif:'There are new performance notifications requiring attention.',seller_fb:'There is new NEGATIVE seller feedback requiring attention.',cases:'There were updates to recent cases.',reviews:'There are new reviews with 3 stars or less.',shipments:'There are shipping issues that require immediate attention.'};
+
+function dbPath(p){return`${FIREBASE_URL}/${p}.json`;}
+async function dbGet(p){try{const r=await fetch(dbPath(p));if(!r.ok)return null;return await r.json();}catch(e){return null;}}
+async function dbSet(p,d){try{setSyncState('spin');const r=await fetch(dbPath(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});setSyncState(r.ok?'ok':'err');return r.ok;}catch(e){setSyncState('err');return false;}}
+function setSyncState(s){const dot=document.getElementById('sync-dot'),lbl=document.getElementById('sync-lbl');dot.className='sync-dot '+s;lbl.textContent=s==='ok'?'Live — synced':s==='err'?'Connection error':s==='spin'?'Saving...':'Connecting...';}
+
+const cache={};
+function cKey(ds){return`latika__${ds}`;}
+function emptyDay(){const b={};CHECKS.forEach(c=>{b[c.id]={s:'p',n:''};});return b;}
+async function loadDay(ds){const k=cKey(ds);if(cache[k])return cache[k];let d=await dbGet(`data/latika/${ds}`);if(!d){d=emptyDay();}else{CHECKS.forEach(c=>{if(!d[c.id])d[c.id]={s:'p',n:''};});}cache[k]=d;return d;}
+async function saveDay(ds,d){cache[cKey(ds)]=d;await dbSet(`data/latika/${ds}`,d);}
+
+let viewDate=today();
+let calMonth={y:new Date().getFullYear(),m:new Date().getMonth()};
+
+function today(){return new Date().toISOString().slice(0,10);}
+function fmtLong(ds){const d=new Date(ds+'T12:00:00');return d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});}
+function fmtShort(ds){const d=new Date(ds+'T12:00:00');return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});}
+function addD(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function firstDOW(y,m){let d=new Date(y,m,1).getDay();return d===0?6:d-1;}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+
+function goNav(id,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.n-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='dashboard')renderDashboard();
+  else renderSheet();
+}
+
+async function renderDashboard(){
+  const ds=today();
+  const el=document.getElementById('pg-dashboard');
+  el.innerHTML=`<div class="loading"><div class="spin-ring"></div>Loading...</div>`;
+  const data=await loadDay(ds);
+  const cl=CHECKS.filter(c=>data[c.id].s==='c').length;
+  const nt=CHECKS.filter(c=>data[c.id].s==='n').length;
+  const pd=CHECKS.filter(c=>data[c.id].s==='p').length;
+  const pct=Math.round((cl+nt)/CHECKS.length*100);
+  const badgeBg=nt>0?'var(--rr)':pd>0?'var(--ar)':'var(--gr)';
+  const badgeTx=nt>0?'var(--rt)':pd>0?'var(--at)':'var(--gt)';
+  const badgeTxt=nt>0?`${nt} notification${nt>1?'s':''}`:pd>0?`${pd} pending`:'All clear';
+  const fillCol=nt>0?'var(--rb)':pct===100?'var(--gb)':'var(--or)';
+
+  let html=`<div class="dh"><div><h1>Latika — Dashboard</h1><p>Live · ${fmtLong(ds)}</p></div>
+  <button class="btn btn-out" onclick="exportCSV()">&#8659; Export month CSV</button></div>
+  <div class="kpis">
+    <div class="kpi o"><div class="kpi-n">${pct}%</div><div class="kpi-l">Today's progress</div></div>
+    <div class="kpi g"><div class="kpi-n">${cl}</div><div class="kpi-l">Clear</div></div>
+    <div class="kpi r"><div class="kpi-n">${nt}</div><div class="kpi-l">Notifications</div></div>
+    <div class="kpi a"><div class="kpi-n">${pd}</div><div class="kpi-l">Pending</div></div>
+    <div class="kpi"><div class="kpi-n">${CHECKS.length}</div><div class="kpi-l">Total checks</div></div>
+  </div>
+  <div class="acc-card">
+    <div class="acc-head"><span class="acc-title">Latika</span><span class="acc-badge" style="background:${badgeBg};color:${badgeTx}">${badgeTxt}</span></div>
+    <div class="acc-prog"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${fillCol}"></div></div>
+    <span style="font-size:11px;font-weight:700;color:${fillCol}">${pct}% today</span></div>`;
+  CHECKS.forEach(c=>{
+    const st=data[c.id].s,n2=data[c.id].n;
+    const rem=st==='c'?CLR[c.id]:st==='n'?(n2||NTF[c.id]):'— not checked';
+    const pb=st==='c'?'var(--gr)':st==='n'?'var(--rr)':'var(--ar)';
+    const pt=st==='c'?'var(--gt)':st==='n'?'var(--rt)':'var(--at)';
+    const pl=st==='c'?'✔ Clear':st==='n'?'⚠ Action':'— Pending';
+    html+=`<div class="acc-row"><span class="acc-check">${c.lbl}</span><span class="acc-remark">${rem}</span><span class="pill" style="background:${pb};color:${pt}">${pl}</span></div>`;
+  });
+  html+=`</div>`;
+  html+=await renderMonthlyTable();
+  el.innerHTML=html;
+  setSyncState('ok');
+}
+
+async function renderMonthlyTable(){
+  const now=new Date();const y=now.getFullYear(),m=now.getMonth();
+  const days=daysInMonth(y,m);
+  const monthName=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  let html=`<div style="margin-top:24px"><h2 style="font-size:15px;font-weight:700;margin-bottom:12px">${monthName} — monthly overview</h2>
+  <div class="mtable-wrap"><table class="mtable"><thead><tr><th>Date</th><th>Clear</th><th>Notifications</th><th>Pending</th><th>Progress</th></tr></thead><tbody>`;
+  for(let i=1;i<=days;i++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    const isToday=ds===today(),isFuture=ds>today();
+    html+=`<tr${isToday?' style="background:#FFF8EC"':''}>`;
+    html+=`<td class="mdate">${fmtShort(ds)}${isToday?' <span style="font-size:9px;background:var(--or);color:#fff;padding:1px 5px;border-radius:4px;margin-left:4px">today</span>':''}</td>`;
+    if(isFuture){html+=`<td style="color:#ddd">—</td><td style="color:#ddd">—</td><td style="color:#ddd">—</td><td style="color:#ddd">—</td>`;}
+    else{
+      const d=await loadDay(ds);
+      const cl=CHECKS.filter(c=>d[c.id].s==='c').length;
+      const nt=CHECKS.filter(c=>d[c.id].s==='n').length;
+      const pd=CHECKS.filter(c=>d[c.id].s==='p').length;
+      const rp=Math.round((cl+nt)/CHECKS.length*100);
+      const rc=nt>0?'var(--rt)':rp===100?'var(--gt)':'var(--at)';
+      html+=`<td><span style="font-weight:700;color:var(--gt)">${cl}</span><span style="color:var(--mu);font-size:10px"> / ${CHECKS.length}</span></td>`;
+      html+=`<td>${nt>0?`<span style="font-weight:700;color:var(--rt)">${nt}</span>`:'<span style="color:#ccc">—</span>'}</td>`;
+      html+=`<td>${pd>0?`<span style="font-weight:700;color:var(--at)">${pd}</span>`:'<span style="color:#ccc">—</span>'}</td>`;
+      html+=`<td style="font-weight:700;color:${rc}">${rp}%</td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`</tbody></table></div></div>`;
+  return html;
+}
+
+async function renderSheet(){
+  const el=document.getElementById('pg-latika');
+  el.innerHTML=`<div class="loading"><div class="spin-ring"></div>Loading...</div>`;
+  const ds=viewDate;
+  const data=await loadDay(ds);
+  const isToday=ds===today();
+  const cl=CHECKS.filter(c=>data[c.id].s==='c').length;
+  const nt=CHECKS.filter(c=>data[c.id].s==='n').length;
+  const pd=CHECKS.filter(c=>data[c.id].s==='p').length;
+  const pct=Math.round((cl+nt)/CHECKS.length*100);
+
+  let html=`<div class="entry-header">
+    <div><h1>Latika — Daily Touches</h1><p>${fmtLong(ds)}${isToday?' · Today':''}</p></div>
+    <div class="eactions">
+      <div class="datenav">
+        <button onclick="chDate(-1)">&#8592;</button>
+        <span>${fmtLong(ds)}</span>
+        <button onclick="chDate(1)" ${isToday?'disabled':''}>&#8594;</button>
+      </div>
+      <button class="btn btn-out" onclick="allClear()">Mark all clear</button>
+      <button class="btn btn-out" onclick="exportCSV()">&#8659; Export CSV</button>
+      <button class="btn btn-or" onclick="savePage()">Save &amp; sync</button>
+    </div>
+  </div>
+  <div class="pstrip">
+    <div class="pstat g"><div class="pstat-n" id="l-cl">${cl}</div><div class="pstat-l">Clear</div></div>
+    <div class="pstat r"><div class="pstat-n" id="l-nt">${nt}</div><div class="pstat-l">Notifications</div></div>
+    <div class="pstat a"><div class="pstat-n" id="l-pd">${pd}</div><div class="pstat-l">Pending</div></div>
+    <div class="pbar-wrap"><div class="pbar-fill" id="l-pb" style="width:${pct}%"></div></div>
+    <div class="ppct" id="l-pct">${pct}%</div>
+  </div>
+  <div class="ctable">
+    <div class="chead"><span>#</span><span>Check</span><span>Status</span><span>Details / note</span></div>`;
+
+  CHECKS.forEach((c,i)=>{
+    const st=data[c.id].s,note=data[c.id].n||'';
+    const rc=st==='n'?'notif':st==='c'?'clear':'';
+    html+=`<div class="crow ${rc}" id="row-${c.id}">
+      <div class="c-num">${i+1}</div>
+      <div class="c-name"><strong>${c.lbl}</strong><small>${c.hint}</small></div>
+      <div class="c-status"><div class="tgrp">
+        <button class="tog tog-c${st==='c'?' on':''}" onclick="setSt('${c.id}','c')">✔ Clear</button>
+        <button class="tog tog-n${st==='n'?' on':''}" onclick="setSt('${c.id}','n')">⚠ New notification</button>
+      </div></div>
+      <div class="c-note">
+        <span class="clrmsg${st==='n'?' hide':''}" id="cm-${c.id}">${st==='c'?CLR[c.id]:'— select a status above'}</span>
+        <div class="nbox${st==='n'?' on':''}" id="nb-${c.id}">
+          <label>&#128276; Notification note</label>
+          <textarea id="ta-${c.id}" placeholder="${NTF[c.id]}" onchange="noteChanged('${c.id}',this.value)">${note}</textarea>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  html+=renderCalendar();
+  el.innerHTML=html;
+  setSyncState('ok');
+}
+
+function renderCalendar(){
+  const {y,m}=calMonth;
+  const days=daysInMonth(y,m);const firstDow=firstDOW(y,m);
+  const monthName=new Date(y,m,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const DOWS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let html=`<div class="month-nav"><h2>${monthName}</h2>
+    <button class="mn-btn" onclick="chMonth(-1)">&#8592; Prev</button>
+    <button class="mn-btn" onclick="chMonth(1)">Next &#8594;</button>
+  </div><div class="cal-grid">`;
+  DOWS.forEach(d=>{html+=`<div class="cal-hdr">${d}</div>`;});
+  for(let i=0;i<firstDow;i++)html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=ds===today(),isFuture=ds>today(),isSel=ds===viewDate;
+    let cls='cal-day';
+    if(isToday)cls+=' today';if(isSel)cls+=' selected';
+    let pips='',pctTxt='';
+    const cached=cache[cKey(ds)];
+    if(!isFuture&&cached){
+      const cl=CHECKS.filter(c=>cached[c.id].s==='c').length;
+      const nt=CHECKS.filter(c=>cached[c.id].s==='n').length;
+      if(cl+nt>0){
+        cls+=' has-data';
+        pctTxt=`<div class="cal-pct">${Math.round((cl+nt)/CHECKS.length*100)}%</div>`;
+        pips='<div class="cal-pips">';
+        for(let i=0;i<cl&&i<5;i++)pips+=`<div class="pip g"></div>`;
+        for(let i=0;i<nt&&(i+cl)<5;i++)pips+=`<div class="pip r"></div>`;
+        pips+='</div>';
+      }
+    }
+    html+=`<div class="${cls}" onclick="jumpTo('${ds}')"><div class="cal-dn">${d}</div>${pips}${pctTxt}</div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function setSt(cid,st){
+  const k=cKey(viewDate);
+  if(!cache[k])cache[k]=emptyDay();
+  cache[k][cid].s=st;
+  const row=document.getElementById('row-'+cid);
+  row.className='crow'+(st==='n'?' notif':st==='c'?' clear':'');
+  row.querySelectorAll('.tog-c').forEach(b=>b.classList.toggle('on',st==='c'));
+  row.querySelectorAll('.tog-n').forEach(b=>b.classList.toggle('on',st==='n'));
+  const nb=document.getElementById('nb-'+cid);
+  const cm=document.getElementById('cm-'+cid);
+  if(st==='n'){nb.classList.add('on');cm.classList.add('hide');}
+  else{nb.classList.remove('on');cm.classList.remove('hide');cm.textContent=st==='c'?CLR[cid]:'— select a status above';}
+  updProg();
+}
+
+function noteChanged(cid,val){const k=cKey(viewDate);if(!cache[k])cache[k]=emptyDay();cache[k][cid].n=val;}
+
+function updProg(){
+  const data=cache[cKey(viewDate)]||emptyDay();
+  const cl=CHECKS.filter(c=>data[c.id].s==='c').length;
+  const nt=CHECKS.filter(c=>data[c.id].s==='n').length;
+  const pd=CHECKS.filter(c=>data[c.id].s==='p').length;
+  const pct=Math.round((cl+nt)/CHECKS.length*100);
+  const g=id=>document.getElementById(id);
+  if(g('l-cl'))g('l-cl').textContent=cl;
+  if(g('l-nt'))g('l-nt').textContent=nt;
+  if(g('l-pd'))g('l-pd').textContent=pd;
+  if(g('l-pb'))g('l-pb').style.width=pct+'%';
+  if(g('l-pct'))g('l-pct').textContent=pct+'%';
+}
+
+async function allClear(){
+  const data=cache[cKey(viewDate)]||emptyDay();
+  CHECKS.forEach(c=>{if(data[c.id].s==='p')data[c.id].s='c';});
+  await saveDay(viewDate,data);
+  renderSheet();
+  showToast('All pending checks marked clear');
+}
+
+async function savePage(){
+  const data=cache[cKey(viewDate)]||emptyDay();
+  CHECKS.forEach(c=>{const ta=document.getElementById('ta-'+c.id);if(ta)data[c.id].n=ta.value;});
+  await saveDay(viewDate,data);
+  showToast('Saved and synced');
+}
+
+async function chDate(n){viewDate=addD(viewDate,n);renderSheet();}
+async function jumpTo(ds){viewDate=ds;renderSheet();}
+function chMonth(n){let{y,m}=calMonth;m+=n;if(m>11){m=0;y++;}if(m<0){m=11;y--;}calMonth={y,m};renderSheet();}
+
+async function exportCSV(){
+  showToast('Preparing CSV...');
+  const now=new Date();const y=now.getFullYear(),m=now.getMonth();
+  const days=daysInMonth(y,m);
+  const monthName=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  let headers=['Date'];
+  CHECKS.forEach(c=>{headers.push(c.lbl+' Status');headers.push(c.lbl+' Notes');});
+  headers.push('Total Clear','Total Notifications','Progress %');
+  const rows=[headers];
+  for(let i=1;i<=days;i++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    if(ds>today())continue;
+    const data=await loadDay(ds);
+    const row=[fmtShort(ds)];
+    let cl=0,nt=0;
+    CHECKS.forEach(c=>{
+      const st=data[c.id].s,note=data[c.id].n||'';
+      row.push(st==='c'?'Clear':st==='n'?'Notification':'Pending');
+      row.push((st==='c'?CLR[c.id]:st==='n'?(note||NTF[c.id]):'—').replace(/,/g,';'));
+      if(st==='c')cl++;else if(st==='n')nt++;
+    });
+    row.push(cl,nt,Math.round((cl+nt)/CHECKS.length*100)+'%');
+    rows.push(row);
+  }
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`Latika_${monthName.replace(' ','_')}.csv`;a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV downloaded');
+}
+
+document.getElementById('nav-dt').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+renderDashboard();
+renderSheet();
+</script>
+</body>
+</html>
